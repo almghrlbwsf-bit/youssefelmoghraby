@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="ar">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Shadow Saraha - الدخول للعالم</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        width: 100%;
+        height: 100vh;
+        background: #000;
+        overflow: hidden;
+        font-family: "Arial", sans-serif;
+        direction: rtl;
+      }
+
+      /* الخلفية الحية المتحركة */
+      #background {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(ellipse at 50% 50%, #1a0033 0%, #000 70%);
+        z-index: 1;
+      }
+
+      .particle {
+        position: absolute;
+        background: rgba(100, 50, 150, 0.3);
+        border-radius: 50%;
+        filter: blur(40px);
+        animation: float 20s infinite ease-in-out;
+      }
+
+      @keyframes float {
+        0%,
+        100% {
+          transform: translate(0, 0) scale(1);
+          opacity: 0;
+        }
+        50% {
+          transform: translate(100px, 100px) scale(1.2);
+          opacity: 0.6;
+        }
+      }
+
+      /* الدخان */
+      #smoke {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg"><filter id="noise"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="4" /><feDisplacementMap in="SourceGraphic" scale="50" /></filter><rect width="100%" height="100%" fill="rgba(0,0,0,0.1)" filter="url(%23noise)" /></svg>');
+        z-index: 2;
+        opacity: 0.1;
+        animation: smokeMove 15s infinite;
+      }
+
+      @keyframes smokeMove {
+        0% {
+          transform: translateY(100%);
+        }
+        100% {
+          transform: translateY(-100%);
+        }
+      }
+
+      /* الحاوية الرئيسية */
+      #container {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 90%;
+        max-width: 800px;
+        height: auto;
+        z-index: 10;
+        text-align: center;
+      }
+
+      /* الطاقة المتنفسة */
+      #energyRing {
+        position: absolute;
+        width: 400px;
+        height: 400px;
+        border: 2px solid rgba(75, 0, 130, 0.3);
+        border-radius: 50%;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        animation: breathe 4s infinite;
+        box-shadow:
+          0 0 30px rgba(75, 0, 130, 0.5),
+          inset 0 0 30px rgba(75, 0, 130, 0.2);
+      }
+
+      @keyframes breathe {
+        0%,
+        100% {
+          transform: translate(-50%, -50%) scale(1);
+          opacity: 0.3;
+        }
+        50% {
+          transform: translate(-50%, -50%) scale(1.1);
+          opacity: 0.6;
+        }
+      }
+
+      #energyRing2 {
+        position: absolute;
+        width: 300px;
+        height: 300px;
+        border: 1px solid rgba(0, 191, 255, 0.4);
+        border-radius: 50%;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        animation: breathe2 5s infinite;
+        box-shadow: 0 0 20px rgba(0, 191, 255, 0.4);
+      }
+
+      @keyframes breathe2 {
+        0%,
+        100% {
+          transform: translate(-50%, -50%) scale(0.8) rotate(0deg);
+          opacity: 0.4;
+        }
+        50% {
+          transform: translate(-50%, -50%) scale(0.95) rotate(180deg);
+          opacity: 0.7;
+        }
+      }
+
+      /* النصوص */
+      .text-overlay {
+        position: relative;
+        z-index: 15;
+        color: #fff;
+        text-shadow:
+          0 0 10px rgba(75, 0, 130, 0.8),
+          0 0 20px rgba(0, 191, 255, 0.6);
+      }
+
+      #sync-text {
+        font-size: 20px;
+        margin-bottom: 30px;
+        opacity: 0;
+        animation: fadeInText 2s ease-in forwards;
+      }
+
+      #realm-text {
+        font-size: 22px;
+        margin-bottom: 50px;
+        opacity: 0;
+        animation: fadeInText 2s ease-in forwards 3s;
+      }
+
+      @keyframes fadeInText {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* العنوان الرئيسي */
+      #title {
+        font-size: 60px;
+        font-weight: bold;
+        margin: 50px 0 30px 0;
+        opacity: 0;
+        animation: titleAppear 3s ease-out forwards 6s;
+        background: linear-gradient(45deg, #7c3aed, #0ea5e9);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        filter: drop-shadow(0 0 20px rgba(75, 0, 130, 0.8));
+      }
+
+      @keyframes titleAppear {
+        0% {
+          opacity: 0;
+          transform: scale(0.5) rotateY(90deg);
+        }
+        70% {
+          transform: scale(1.05) rotateY(0deg);
+        }
+        100% {
+          opacity: 1;
+          transform: scale(1) rotateY(0deg);
+        }
+      }
+
+      /* زر البدء */
+      .start-btn {
+        position: relative;
+        padding: 15px 50px;
+        font-size: 18px;
+        background: linear-gradient(135deg, #7c3aed, #0ea5e9);
+        color: white;
+        border: 2px solid #7c3aed;
+        border-radius: 5px;
+        cursor: pointer;
+        margin-top: 40px;
+        opacity: 0;
+        animation: buttonAppear 1s ease-out forwards 9s;
+        transition: all 0.3s;
+        font-weight: bold;
+        box-shadow:
+          0 0 20px rgba(75, 0, 130, 0.6),
+          inset 0 0 20px rgba(124, 58, 237, 0.3);
+        text-shadow: 0 0 10px rgba(0, 0, 0, 0.8);
+      }
+
+      @keyframes buttonAppear {
+        from {
+          opacity: 0;
+          transform: translateY(30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .start-btn:hover {
+        transform: scale(1.05);
+        box-shadow:
+          0 0 40px rgba(75, 0, 130, 0.9),
+          inset 0 0 20px rgba(124, 58, 237, 0.5);
+      }
+
+      .start-btn:active {
+        animation: crack 0.5s ease-out;
+      }
+
+      @keyframes crack {
+        0% {
+          box-shadow: 0 0 40px rgba(75, 0, 130, 0.9);
+        }
+        50% {
+          box-shadow:
+            0 0 60px rgba(0, 191, 255, 0.9),
+            0 0 20px rgba(255, 255, 255, 0.5);
+        }
+        100% {
+          box-shadow: 0 0 20px rgba(75, 0, 130, 0.3);
+        }
+      }
+
+      /* الأصوات المرئية */
+      .pulse-ring {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        border: 1px solid rgba(0, 191, 255, 0.5);
+        animation: pulse 1.5s ease-out forwards;
+        display: none;
+      }
+
+      @keyframes pulse {
+        0% {
+          transform: scale(1);
+          opacity: 1;
+        }
+        100% {
+          transform: scale(2);
+          opacity: 0;
+        }
+      }
+
+      /* الـ Engineer Watermark */
+      #engineer-watermark {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        color: rgba(124, 58, 237, 0.9);
+        font-size: 16px;
+        font-weight: bold;
+        z-index: 30;
+        text-shadow: 0 0 20px rgba(124, 58, 237, 0.8);
+        border: 2px solid rgba(124, 58, 237, 0.6);
+        padding: 10px 20px;
+        border-radius: 5px;
+        background: rgba(0, 0, 0, 0.7);
+        backdrop-filter: blur(10px);
+        animation: engineerGlow 2s infinite;
+      }
+
+      @keyframes engineerGlow {
+        0%,
+        100% {
+          box-shadow: 0 0 20px rgba(124, 58, 237, 0.5);
+        }
+        50% {
+          box-shadow:
+            0 0 40px rgba(124, 58, 237, 0.9),
+            0 0 60px rgba(0, 191, 255, 0.4);
+        }
+      }
+
+      /* التوقيع */
+      #signature {
+        position: fixed;
+        bottom: 20px;
+        left: 20px;
+        color: rgba(200, 200, 200, 0.4);
+        font-size: 12px;
+        z-index: 20;
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- العلامة المائية للمهندس -->
+    <div id="engineer-watermark">⚙️ Engineered by<br />Youssef El Maghraby</div>
+
+    <!-- الخلفية الحية -->
+    <div id="background"></div>
+    <div id="smoke"></div>
+
+    <!-- الجزيئات المتحركة -->
+    <div id="container">
+      <!-- الطاقة -->
+      <div id="energyRing"></div>
+      <div id="energyRing2"></div>
+
+      <!-- النصوص -->
+      <div class="text-overlay">
+        <div id="sync-text">⚠️ Synchronizing Shadow Network...</div>
+        <div id="realm-text">👁️ Entering Anonymous Realm...</div>
+        <div id="title">SHADOW SARAHA</div>
+        <button class="start-btn" onclick="enterSystem()">
+          دخول النظام 🕶️
+        </button>
+      </div>
+    </div>
+
+    <!-- التوقيع -->
+    <div id="signature">
+      Built from shadows. Engineered by: Youssef El Maghraby
+    </div>
+
+    <script>
+      // الصوت
+      function playSound(frequency, duration) {
+        const audioContext = new (
+          window.AudioContext || window.webkitAudioContext
+        )();
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+
+        oscillator.connect(gain);
+        gain.connect(audioContext.destination);
+
+        oscillator.frequency.value = frequency;
+        oscillator.type = "sine";
+
+        gain.gain.setValueAtTime(0.1, audioContext.currentTime);
+        gain.gain.exponentialRampToValueAtTime(
+          0.01,
+          audioContext.currentTime + duration,
+        );
+
+        oscillator.start(audioContext.currentTime);
+        oscillator.stop(audioContext.currentTime + duration);
+      }
+
+      // الجزيئات العشوائية
+      function createParticles() {
+        const bg = document.getElementById("background");
+        for (let i = 0; i < 5; i++) {
+          const particle = document.createElement("div");
+          particle.className = "particle";
+          particle.style.width = Math.random() * 200 + 100 + "px";
+          particle.style.height = particle.style.width;
+          particle.style.left = Math.random() * 100 + "%";
+          particle.style.top = Math.random() * 100 + "%";
+          particle.style.animationDuration = Math.random() * 30 + 20 + "s";
+          particle.style.animationDelay = Math.random() * 5 + "s";
+          bg.appendChild(particle);
+        }
+      }
+
+      // تشغيل الأصوات والنبضات
+      function initIntro() {
+        playSound(100, 0.5); // صوت نبض عميق
+        setTimeout(() => playSound(80, 0.8), 1000);
+        setTimeout(() => playSound(120, 0.6), 2000);
+        createParticles();
+      }
+
+      function enterSystem() {
+        playSound(400, 0.3);
+        const btn = event.target;
+        const pulse = document.createElement("div");
+        pulse.className = "pulse-ring";
+        pulse.style.display = "block";
+        btn.parentElement.appendChild(pulse);
+
+        setTimeout(() => {
+          window.location.href = "system.html";
+        }, 500);
+      }
+
+      // البداية
+      window.addEventListener("DOMContentLoaded", initIntro);
+    </script>
+  </body>
+</html>
